@@ -1,12 +1,10 @@
-from django.urls import path
-from . import views
-
-app_name = "public"
+from django.contrib import admin
+from django.urls import path, include
 
 urlpatterns = [
-    path("", views.home, name="home"),
-    path("lang/<str:lang>/", views.switch_language, name="switch_language"),
-    path("apropos/", views.about, name="about"),
-    path("actualites/", views.news, name="news"),
-    path("contact/", views.contact, name="contact"),
+    path("admin/", admin.site.urls),
+    path("", include("public.urls")),
+    path("comptes/", include("accounts.urls")),
+    path("espace-membre/", include("members.urls")),
+    path("administration/", include("administration.urls")),
 ]
