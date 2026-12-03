@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Connexion — INTIC CONGO DIGITAL HUB{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 20px auto; background: #ffffff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 36px 32px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);">
+    
+    <!-- En-tête avec Logo INTIC -->
+    <div style="text-align: center; margin-bottom: 26px;">
+        <img src="{% static 'images/logo.png' %}" alt="Logo INTIC" style="width: 74px; height: 74px; border-radius: 50%; background: #ffffff; padding: 4px; box-shadow: 0 4px 12px rgba(158, 27, 27, 0.15); margin: 0 auto 12px; display: block;">
+        <h1 style="font-size: 1.5em; font-weight: 800; color: #0f172a; margin-bottom: 4px;">Connexion au Hub</h1>
+        <p style="font-size: 0.88em; color: #64748b; margin: 0;">Espace Membres & Administration INTIC CONGO</p>
+    </div>
+
+    <!-- Formulaire -->
+    <form method="post" style="display: flex; flex-direction: column; gap: 16px;">
+        {% csrf_token %}
+
+        <div>
+            <label style="display: block; font-size: 0.85em; font-weight: 700; color: #334155; margin-bottom: 6px;">
+                Nom d'utilisateur ou Identifiant
+            </label>
+            <input 
+                type="text" 
+                name="username" 
+                required 
+                autofocus
+                placeholder="Entrez votre nom d'utilisateur" 
+                style="width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95em; outline: none; transition: all 0.2s; box-sizing: border-box;"
+            >
+        </div>
+
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <label style="font-size: 0.85em; font-weight: 700; color: #334155;">
+                    Mot de passe
+                </label>
+            </div>
+            <input 
+                type="password" 
+                name="password" 
+                required 
+                placeholder="••••••••" 
+                style="width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95em; outline: none; transition: all 0.2s; box-sizing: border-box;"
+            >
+        </div>
+
+        <button 
+            type="submit" 
+            class="btn" 
+            style="width: 100%; padding: 12px; font-size: 1em; font-weight: 700; background: #9e1b1b; color: #ffffff; border-radius: 8px; border: none; cursor: pointer; transition: background 0.2s; margin-top: 6px;"
+        >
+            Se connecter
+        </button>
+    </form>
+
+    <!-- Pied de formulaire -->
+    <div style="text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid #f1f5f9; font-size: 0.88em; color: #64748b;">
+        <p style="margin-bottom: 8px;">
+            Pas encore de compte ? 
+            <a href="{% url 'accounts:register' %}" style="color: #9e1b1b; font-weight: 700; text-decoration: none;">
+                Créer un compte membre
+            </a>
+        </p>
+        <a href="{% url 'public:home' %}" style="color: #64748b; text-decoration: none; font-size: 0.85em;">
+            &larr; Retour à l'accueil public
+        </a>
+    </div>
+
+</div>
+{% endblock %}

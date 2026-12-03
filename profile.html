@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Mon Profil — Espace Membre{% endblock %}
+{% block content %}
+    <h1>Profil du Membre</h1>
+    <p><strong>Identifiant :</strong> {{ request.user.username }}</p>
+    <p><strong>Email :</strong> {{ request.user.email }}</p>
+    <p><a href="{% url 'members:dashboard' %}" class="btn" style="background:#1A1A1A;">Retour au tableau de bord</a></p>
+{% endblock %}

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail d'Accès — Administration INTIC CONGO</title>
+    {% load static %}
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bordeaux: #6e0b0b;
+            --rouge: #9e1b1b;
+            --rouge-vif: #ef4444;
+            --rouge-clair: #fecaca;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a0f;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ───── Grille de fond animée ───── */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(110, 11, 11, 0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(110, 11, 11, 0.12) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridShift 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes gridShift {
+            0%   { background-position: 0 0; }
+            100% { background-position: 48px 48px; }
+        }
+
+        /* ───── Orbes lumineux ───── */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orbFloat 8s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(110,11,11,0.5) 0%, transparent 70%);
+            top: -180px; left: -180px;
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(158,27,27,0.35) 0%, transparent 70%);
+            bottom: -120px; right: -120px;
+            animation-delay: -4s;
+        }
+        .orb-3 {
+            width: 250px; height: 250px;
+            background: radial-gradient(circle, rgba(239,68,68,0.2) 0%, transparent 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -2s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50%       { transform: translateY(-30px) scale(1.05); }
+        }
+
+        /* ───── Particules flottantes ───── */
+        .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(239,68,68,0.6);
+            border-radius: 50%;
+            animation: particleRise linear infinite;
+        }
+        @keyframes particleRise {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 0.6; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        /* ───── Carte principale ───── */
+        .portal-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 460px;
+            padding: 48px 40px;
+            background: rgba(15, 15, 25, 0.85);
+            border: 1px solid rgba(110, 11, 11, 0.5);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow:
+                0 0 0 1px rgba(239,68,68,0.08),
+                0 25px 60px rgba(0,0,0,0.6),
+                inset 0 1px 0 rgba(255,255,255,0.05);
+            animation: cardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(32px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Bordure lumineuse animée */
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 21px;
+            background: linear-gradient(135deg, rgba(239,68,68,0.4), transparent 50%, rgba(110,11,11,0.3));
+            z-index: -1;
+            animation: borderGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50%       { opacity: 1; }
+        }
+
+        /* ───── Logo ───── */
+        .logo-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+            animation: logoIn 0.8s ease both 0.2s;
+        }
+
+        @keyframes logoIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .logo-ring {
+            position: relative;
+            width: 90px;
+            height: 90px;
+        }
+
+        .logo-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #ef4444;
+            border-right-color: rgba(239,68,68,0.3);
+            animation: spin 3s linear infinite;
+        }
+
+        .logo-ring::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 1px solid transparent;
+            border-bottom-color: rgba(158,27,27,0.5);
+            border-left-color: rgba(158,27,27,0.3);
+            animation: spin 5s linear infinite reverse;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .logo-img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #fff;
+            padding: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .portal-title {
+            font-size: 1.3em;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+            text-align: center;
+        }
+
+        .portal-subtitle {
+            font-size: 0.82em;
+            color: rgba(239,68,68,0.8);
+            text-align: center;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        /* ───── Alerte d'accès ───── */
+        .access-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(110,11,11,0.3);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 28px;
+            animation: badgeIn 0.6s ease both 0.4s;
+        }
+
+        @keyframes badgeIn {
+            from { opacity: 0; transform: translateX(-16px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .access-badge svg { flex-shrink: 0; color: #ef4444; }
+        .access-badge span { font-size: 0.82em; color: #fca5a5; line-height: 1.4; }
+
+        /* ───── Formulaire ───── */
+        .form-group {
+            margin-bottom: 20px;
+            animation: fieldIn 0.6s ease both;
+        }
+        .form-group:nth-child(1) { animation-delay: 0.5s; }
+        .form-group:nth-child(2) { animation-delay: 0.6s; }
+
+        @keyframes fieldIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8em;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+
+        label svg { color: rgba(239,68,68,0.7); }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(110,11,11,0.5);
+            border-radius: 10px;
+            color: #f1f5f9;
+            font-size: 0.95em;
+            outline: none;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+
+        input::placeholder { color: rgba(148,163,184,0.5); }
+
+        input:focus {
+            border-color: #ef4444;
+            background: rgba(239,68,68,0.06);
+            box-shadow: 0 0 0 3px rgba(239,68,68,0.15);
+        }
+
+        /* Icone toggle password */
+        .eye-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 2px;
+            transition: color 0.2s;
+        }
+        .eye-toggle:hover { color: #ef4444; }
+
+        /* ───── Bouton Submit ───── */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #9e1b1b 0%, #6e0b0b 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+            animation: btnIn 0.6s ease both 0.7s;
+        }
+
+        @keyframes btnIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(158,27,27,0.5); }
+        .btn-submit:hover::after { opacity: 1; }
+        .btn-submit:active { transform: translateY(0); }
+
+        /* ───── Erreur ───── */
+        .error-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.4);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            color: #fca5a5;
+            font-size: 0.85em;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%       { transform: translateX(-8px); }
+            40%       { transform: translateX(8px); }
+            60%       { transform: translateX(-5px); }
+            80%       { transform: translateX(5px); }
+        }
+
+        /* ───── Pied de carte ───── */
+        .card-footer {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 0.8em;
+            color: rgba(100,116,139,0.8);
+            animation: fadeIn 0.6s ease both 0.9s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .card-footer a {
+            color: rgba(239,68,68,0.7);
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.2s;
+        }
+        .card-footer a:hover { color: #ef4444; }
+
+        /* ───── Scan line effect ───── */
+        .scanline {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 3px,
+                rgba(0,0,0,0.04) 3px,
+                rgba(0,0,0,0.04) 4px
+            );
+            pointer-events: none;
+            z-index: 9;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fond animé -->
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="scanline"></div>
+
+    <!-- Particules -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Carte portail -->
+    <div class="portal-card">
+
+        <!-- Logo + Titre -->
+        <div class="logo-wrap">
+            <div class="logo-ring">
+                <img src="{% static 'images/logo.png' %}" alt="INTIC Logo" class="logo-img">
+            </div>
+            <div class="portal-title">INTIC CONGO DIGITAL HUB</div>
+            <div class="portal-subtitle">
+                <svg width="10" height="10" viewBox="0 0 10 10" style="vertical-align:middle;margin-right:4px;"><circle cx="5" cy="5" r="5" fill="#ef4444"/></svg>
+                Zone d'accès restreint
+            </div>
+        </div>
+
+        <!-- Badge sécurité -->
+        <div class="access-badge">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>Accès réservé à l'équipe INTIC. Vérification des identifiants du portail requis avant toute connexion.</span>
+        </div>
+
+        <!-- Erreur -->
+        {% if error %}
+        <div class="error-box">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Formulaire -->
+        <form method="post" autocomplete="off">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="portal_user">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    Identifiant portail
+                </label>
+                <div class="input-wrap">
+                    <input type="text" id="portal_user" name="portal_user"
+                           placeholder="Identifiant d'accès"
+                           autocomplete="off" required autofocus>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="portal_pass">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Clé d'accès portail
+                </label>
+                <div class="input-wrap">
+                    <input type="password" id="portal_pass" name="portal_pass"
+                           placeholder="Clé secrète"
+                           autocomplete="off" required>
+                    <button type="button" class="eye-toggle" onclick="togglePwd()" id="eyeBtn" title="Afficher / Masquer">
+                        <svg id="eyeIcon" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px;">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                Vérifier l'accès au portail
+            </button>
+        </form>
+
+        <!-- Pied -->
+        <div class="card-footer">
+            <a href="{% url 'public:home' %}">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:3px;">
+                    <path d="M19 12H5M12 5l-7 7 7 7"/>
+                </svg>
+                Retour au site public
+            </a>
+            &nbsp;&bull;&nbsp; &copy; 2026 INTIC CONGO DIGITAL HUB
+        </div>
+    </div>
+
+    <script>
+        // ── Toggle mot de passe ──
+        function togglePwd() {
+            const inp = document.getElementById('portal_pass');
+            const icon = document.getElementById('eyeIcon');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+            } else {
+                inp.type = 'password';
+                icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+        }
+
+        // ── Génération des particules ──
+        (function() {
+            const container = document.getElementById('particles');
+            const count = 25;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 3 + 2;
+                p.style.cssText = [
+                    `width: ${size}px`,
+                    `height: ${size}px`,
+                    `left: ${Math.random() * 100}%`,
+                    `animation-duration: ${Math.random() * 10 + 8}s`,
+                    `animation-delay: ${Math.random() * 10}s`,
+                    `opacity: ${Math.random() * 0.5 + 0.3}`,
+                ].join(';');
+                container.appendChild(p);
+            }
+        })();
+
+        // ── Focus ring sur les inputs ──
+        document.querySelectorAll('input').forEach(inp => {
+            inp.addEventListener('focus', () => inp.style.borderColor = '#ef4444');
+            inp.addEventListener('blur', () => inp.style.borderColor = 'rgba(110,11,11,0.5)');
+        });
+    </script>
+</body>
+</html>

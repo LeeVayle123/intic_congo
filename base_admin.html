@@ -1,0 +1,521 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard d'Administration — INTIC CONGO DIGITAL HUB{% endblock %}</title>
+    <!-- Chart.js pour reproduire fidèlement les graphiques de la maquette -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --sidebar-bg: #6e0b0b;
+            --sidebar-dark: #520606;
+            --sidebar-active: #d61f1f;
+            --sidebar-hover: rgba(255, 255, 255, 0.1);
+            --sidebar-text: #fecaca;
+            --primary-red: #9e1b1b;
+            --banner-red: linear-gradient(135deg, #a11212 0%, #c41818 50%, #880d0d 100%);
+            --card-bg: #ffffff;
+            --body-bg: #f5f6fa;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--body-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ===== SIDEBAR ÉLÉGANTE (ROUGE BORDEAUX CONFORME À LA MAQUETTE) ===== */
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            min-height: 100vh;
+            position: sticky;
+            top: 0;
+            border-right: 1px solid rgba(0, 0, 0, 0.15);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-brand {
+            padding: 20px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .brand-logo-img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #ffffff;
+            object-fit: contain;
+            padding: 2px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        }
+
+        .brand-text h2 {
+            font-size: 1.15em;
+            color: #ffffff;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-text span {
+            font-size: 0.72em;
+            color: #fca5a5;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        /* Menu de navigation */
+        .sidebar-menu {
+            padding: 15px 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .menu-label {
+            font-size: 0.7em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: #fca5a5;
+            padding: 14px 14px 6px;
+            opacity: 0.85;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #ffe4e6;
+            text-decoration: none;
+            font-size: 0.88em;
+            font-weight: 500;
+            transition: all 0.18s ease-in-out;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+            transform: translateX(3px);
+        }
+
+        .nav-item.active {
+            background: var(--sidebar-active);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        /* Fiche Profil bas de Sidebar */
+        .sidebar-user-box {
+            padding: 14px;
+            margin: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: var(--primary-red);
+            font-weight: 800;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .user-details-name {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.88em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-details-role {
+            font-size: 0.72em;
+            color: #fca5a5;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4ade80;
+            display: inline-block;
+        }
+
+        /* ===== CONTENU PRINCIPAL ===== */
+        .admin-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+
+        /* Barre supérieure (Top Bar) */
+        .admin-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            height: 68px;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .topbar-title-group h1 {
+            font-size: 1.25em;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.3px;
+        }
+
+        .topbar-title-group p {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .topbar-search-bar {
+            flex: 1;
+            max-width: 420px;
+            position: relative;
+        }
+
+        .topbar-search-bar input {
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px 16px 8px 38px;
+            font-size: 0.88em;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .topbar-search-bar input:focus {
+            background: #ffffff;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(158, 27, 27, 0.1);
+        }
+
+        .topbar-search-bar svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            stroke: #94a3b8;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .date-pill {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.82em;
+            font-weight: 600;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .topbar-user-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+        }
+
+        .topbar-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary-red);
+            color: #ffffff;
+            font-size: 0.8em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Zone de contenu principale */
+        .admin-content {
+            padding: 24px 28px;
+            flex: 1;
+        }
+
+        /* Alertes */
+        .alert {
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        .alert-success {
+            background: #f0fdf4;
+            color: #166534;
+            border-left: 4px solid #22c55e;
+        }
+        .alert-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        /* Boutons personnalisés */
+        .btn-custom {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.88em;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease-in-out;
+        }
+        .btn-red {
+            background: var(--primary-red);
+            color: #ffffff;
+        }
+        .btn-red:hover {
+            background: #801212;
+            color: #ffffff;
+        }
+        .btn-dark {
+            background: #0f172a;
+            color: #ffffff;
+        }
+        .btn-dark:hover {
+            background: #1e293b;
+        }
+        .btn-light {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid var(--border-color);
+        }
+        .btn-light:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        @media (max-width: 992px) {
+            body {
+                flex-direction: column;
+            }
+            .admin-sidebar {
+                width: 100%;
+                min-height: auto;
+                position: relative;
+            }
+            .admin-topbar {
+                padding: 12px 16px;
+                height: auto;
+                flex-wrap: wrap;
+            }
+            .admin-content {
+                padding: 16px;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- BARRE LATÉRALE ROUGE BORDEAUX CONFORME À LA MAQUETTE -->
+    <aside class="admin-sidebar">
+        <!-- Logo et Titre de l'Entreprise -->
+        <a href="{% url 'administration:dashboard' %}" class="sidebar-brand">
+            <img src="{% static 'images/logo.png' %}" alt="Logo INTIC" class="brand-logo-img">
+            <div class="brand-text">
+                <h2>INTIC HUB</h2>
+                <span>Administration</span>
+            </div>
+        </a>
+
+        <!-- Menu de Navigation -->
+        <nav class="sidebar-menu">
+            <div class="menu-label">Opérationnel</div>
+            <a href="{% url 'administration:dashboard' %}" class="nav-item {% if current_section == 'dashboard' %}active{% endif %}">
+                <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                Dashboard
+            </a>
+            <a href="{% url 'administration:members' %}" class="nav-item {% if current_section == 'members' %}active{% endif %}">
+                <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                Gestion Membres
+            </a>
+            <a href="{% url 'administration:add_member' %}" class="nav-item {% if current_section == 'add_member' %}active{% endif %}">
+                <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                + Ajouter un Membre
+            </a>
+
+            <div class="menu-label">Données & Système</div>
+            <a href="{% url 'admin:index' %}" class="nav-item" target="_blank">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                Django Admin
+            </a>
+
+            <div class="menu-label">Navigation Externe</div>
+            <a href="{% url 'members:dashboard' %}" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                Espace Membre
+            </a>
+            <a href="{% url 'public:home' %}" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Site Public
+            </a>
+            <a href="{% url 'accounts:logout' %}" class="nav-item" style="color: #fca5a5;">
+                <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                Déconnexion
+            </a>
+        </nav>
+
+        <!-- Profil Administrateur en bas de la Sidebar -->
+        <div class="sidebar-user-box">
+            <div class="user-avatar-circle">
+                {{ request.user.username|first|upper }}
+            </div>
+            <div class="user-details">
+                <div class="user-details-name">{{ request.user.username }}</div>
+                <div class="user-details-role">
+                    <span class="status-dot"></span>
+                    {% if request.user.profile %}
+                        {{ request.user.profile.get_role_display }}
+                    {% elif request.user.is_superuser %}
+                        Superadmin
+                    {% else %}
+                        Staff Admin
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ZONE DE TRAVAIL PRINCIPALE -->
+    <div class="admin-main">
+        <!-- Top Bar -->
+        <header class="admin-topbar">
+            <div class="topbar-title-group">
+                <h1>{% block topbar_title %}Dashboard{% endblock %}</h1>
+                <p>{% block topbar_subtitle %}Ringkasan operasional & gestion globale INTIC CONGO{% endblock %}</p>
+            </div>
+
+            <!-- Barre de recherche centrale -->
+            <form action="{% url 'administration:members' %}" method="get" class="topbar-search-bar">
+                <svg fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" name="q" placeholder="Rechercher membre, rôle, contact...">
+            </form>
+
+            <!-- Actions de droite -->
+            <div class="topbar-actions">
+                <div class="date-pill">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    {% now "d M Y" %}
+                </div>
+                <a href="{% url 'administration:add_member' %}" class="btn-custom btn-red">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    Ajouter Membre
+                </a>
+                <div class="topbar-user-pill">
+                    <div class="topbar-avatar">{{ request.user.username|first|upper }}</div>
+                    <span style="font-size: 0.85em; font-weight: 700; color: #1e293b;">{{ request.user.username }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenu injecté -->
+        <main class="admin-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block admin_content %}{% endblock %}
+        </main>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
