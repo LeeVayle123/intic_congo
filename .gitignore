@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *.sqlite3
 .env
+.secret_key
 media/
 staticfiles/
 .DS_Store

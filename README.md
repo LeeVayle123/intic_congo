@@ -161,7 +161,20 @@ Dans un terminal PowerShell :
 
 ---
 
-## 5. Arborescence des Fichiers Clés
+## 5. Déploiement sur Render
+
+Le fichier `render.yaml` génère automatiquement la variable `SECRET_KEY` lors de la création du service. Pour un déploiement depuis un environnement existant, ajoutez aussi manuellement cette variable dans **Environment** :
+
+```text
+SECRET_KEY=<une chaîne aléatoire longue>
+DEBUG=False
+```
+
+La variable `RENDER_EXTERNAL_HOSTNAME` est automatiquement détectée par Django pour autoriser le domaine du service.
+
+---
+
+## 6. Arborescence des Fichiers Clés
 
 ```text
 INTIC_HUB/

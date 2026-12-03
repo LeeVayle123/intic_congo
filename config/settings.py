@@ -10,23 +10,61 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import importlib.util
+import logging
 import os
+import tempfile
 from pathlib import Path
 
-from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+
+def _load_or_create_secret_key(base_dir: Path) -> tuple[str, bool]:
+    """Return SECRET_KEY from environment or a persisted local fallback file."""
+    env_key = os.environ.get("SECRET_KEY", "").strip()
+    if env_key:
+        return env_key, False
+
+    from django.core.management.utils import get_random_secret_key
+
+    for candidate in (
+        base_dir / ".secret_key",
+        Path(tempfile.gettempdir()) / "intic_hub_secret_key",
+    ):
+        try:
+            if candidate.exists():
+                stored = candidate.read_text(encoding="utf-8").strip()
+                if stored:
+                    return stored, True
+            generated = get_random_secret_key()
+            candidate.write_text(generated, encoding="utf-8")
+            try:
+                os.chmod(candidate, 0o600)
+            except OSError:
+                pass
+            return generated, True
+        except OSError:
+            continue
+
+    return get_random_secret_key(), True
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-SECRET_KEY = os.environ.get("SECRET_KEY")
-if not SECRET_KEY:
-    raise ImproperlyConfigured("Set the SECRET_KEY environment variable.")
+SECRET_KEY, _using_fallback_secret_key = _load_or_create_secret_key(BASE_DIR)
 
 DEBUG = os.environ.get("DEBUG", "False").lower() in {"1", "true", "yes"}
+if _using_fallback_secret_key and not DEBUG:
+    logger.warning(
+        "SECRET_KEY environment variable is not set; using generated local fallback key."
+    )
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -36,9 +74,13 @@ ALLOWED_HOSTS = [
 RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+elif os.environ.get("RENDER") and ".onrender.com" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(".onrender.com")
+
 CSRF_TRUSTED_ORIGINS = (
     [f"https://{RENDER_EXTERNAL_HOSTNAME}"] if RENDER_EXTERNAL_HOSTNAME else []
 )
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -65,6 +107,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+if importlib.util.find_spec("whitenoise") is not None:
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 
 ROOT_URLCONF = 'config.urls'
 
@@ -134,7 +178,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+WHITENOISE_USE_FINDERS = True
 
 # Redirections d'authentification
 LOGIN_URL = 'accounts:login'
