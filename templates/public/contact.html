@@ -1,15 +1,72 @@
 {% extends "base.html" %}
 {% block title %}Contact — INTIC CONGO DIGITAL HUB{% endblock %}
+{% block extra_css %}
+<style>
+    .contact-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 22px;
+        max-width: 640px;
+    }
+    .contact-field label {
+        display: block;
+        font-size: 0.88em;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+    .contact-field input,
+    .contact-field textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 16px;
+        font-family: inherit;
+        background: #f8fafc;
+        outline: none;
+        transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .contact-field input:focus,
+    .contact-field textarea:focus {
+        background: #ffffff;
+        border-color: #9e1b1b;
+        box-shadow: 0 0 0 3px rgba(158, 27, 27, 0.12);
+    }
+    @media (max-width: 640px) {
+        .contact-form .btn {
+            width: 100%;
+            padding: 13px;
+        }
+    }
+</style>
+{% endblock %}
 {% block content %}
-    <h1>Contactez-nous</h1>
-    <form method="post">
+    <h1 style="font-size: clamp(1.5em, 3vw, 2em); font-weight: 800; color: #0f172a; margin-bottom: 8px;">
+        <span class="lang-fr">Contactez-nous</span>
+        <span class="lang-en" style="display:none;">Contact Us</span>
+    </h1>
+    <p style="color: #64748b; font-size: 0.95em;">
+        <span class="lang-fr">Une question, un partenariat ou une candidature ? Écrivez directement à l'équipe INTIC CONGO.</span>
+        <span class="lang-en" style="display:none;">Have a question, partnership inquiry, or application? Write directly to the INTIC CONGO team.</span>
+    </p>
+    <form method="post" class="contact-form">
         {% csrf_token %}
-        <label>Nom complet</label>
-        <input type="text" name="nom" required>
-        <label>Adresse e-mail</label>
-        <input type="email" name="email" required>
-        <label>Message</label>
-        <textarea name="message" rows="5" required></textarea>
-        <button type="submit" class="btn">Envoyer le message</button>
+        <div class="contact-field">
+            <label>Nom complet</label>
+            <input type="text" name="nom" placeholder="Votre nom complet" required>
+        </div>
+        <div class="contact-field">
+            <label>Adresse e-mail</label>
+            <input type="email" name="email" placeholder="vous@exemple.com" required>
+        </div>
+        <div class="contact-field">
+            <label>Message</label>
+            <textarea name="message" rows="5" placeholder="Décrivez votre demande..." required></textarea>
+        </div>
+        <div>
+            <button type="submit" class="btn">Envoyer le message</button>
+        </div>
     </form>
 {% endblock %}

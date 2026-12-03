@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Mon Profil — Espace Membre{% endblock %}
 {% block content %}
-    <h1>Profil du Membre</h1>
-    <p><strong>Identifiant :</strong> {{ request.user.username }}</p>
-    <p><strong>Email :</strong> {{ request.user.email }}</p>
-    <p><a href="{% url 'members:dashboard' %}" class="btn" style="background:#1A1A1A;">Retour au tableau de bord</a></p>
+    <h1 style="font-size: clamp(1.35em, 3vw, 1.8em); font-weight: 800; color: #0f172a; margin-bottom: 16px;">Profil du Membre</h1>
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+        <div><strong style="color: #334155;">Identifiant :</strong> <span style="color: #0f172a;">{{ request.user.username }}</span></div>
+        <div><strong style="color: #334155;">Email :</strong> <span style="color: #0f172a;">{{ request.user.email|default:"Non renseigné" }}</span></div>
+    </div>
+    <a href="{% url 'members:dashboard' %}" class="btn" style="background: #0f172a;">&larr; Retour au tableau de bord</a>
 {% endblock %}

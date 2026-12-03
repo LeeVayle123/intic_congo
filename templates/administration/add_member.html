@@ -4,11 +4,69 @@
 {% block topbar_title %}Nouveau Membre{% endblock %}
 {% block topbar_subtitle %}Création de compte et assignation du système de rôles INTIC HUB{% endblock %}
 
+{% block extra_css %}
+<style>
+    .add-member-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+    .add-member-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        padding: 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+    .form-submit-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 20px;
+    }
+    @media (max-width: 640px) {
+        .add-member-header .btn-custom {
+            width: 100%;
+            justify-content: center;
+        }
+        .add-member-card {
+            padding: 20px 16px;
+        }
+        .form-grid-2 {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+        .add-member-card input[type="text"],
+        .add-member-card input[type="email"],
+        .add-member-card input[type="password"],
+        .add-member-card select {
+            font-size: 16px !important;
+        }
+        .form-submit-row {
+            flex-direction: column;
+        }
+        .form-submit-row .btn-custom {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block admin_content %}
 <div style="max-width: 900px; margin: 0 auto;">
 
     <!-- En-tête formulaire -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div class="add-member-header">
         <div>
             <h2 style="font-size: 1.4em; font-weight: 800; color: #0f172a; margin: 0;">Créer un Nouveau Compte</h2>
             <p style="color: #64748b; font-size: 0.88em; margin: 4px 0 0;">Remplissez les informations et assignez le rôle correspondant au nouveau membre.</p>
@@ -19,7 +77,7 @@
     </div>
 
     <!-- Carte Formulaire -->
-    <div style="background: #ffffff; border-radius: 12px; border: 1px solid var(--border-color); padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+    <div class="add-member-card">
         <form method="post">
             {% csrf_token %}
 
@@ -27,7 +85,7 @@
                 1. Identité & Connexion
             </h3>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px;">
+            <div class="form-grid-2" style="margin-bottom: 18px;">
                 <div>
                     <label style="display: block; font-size: 0.85em; font-weight: 700; color: #334155; margin-bottom: 6px;">
                         Nom d'utilisateur <span style="color: #ef4444;">*</span>
@@ -42,7 +100,7 @@
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px;">
+            <div class="form-grid-2" style="margin-bottom: 24px;">
                 <div>
                     <label style="display: block; font-size: 0.85em; font-weight: 700; color: #334155; margin-bottom: 6px;">
                         Prénom
@@ -77,7 +135,7 @@
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px;">
+            <div class="form-grid-2" style="margin-bottom: 24px;">
                 <div>
                     <label style="display: block; font-size: 0.85em; font-weight: 700; color: #334155; margin-bottom: 6px;">
                         Téléphone / WhatsApp
@@ -96,7 +154,7 @@
                 3. Sécurité & Mot de passe
             </h3>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px;">
+            <div class="form-grid-2" style="margin-bottom: 20px;">
                 <div>
                     <label style="display: block; font-size: 0.85em; font-weight: 700; color: #334155; margin-bottom: 6px;">
                         Mot de passe provisoire <span style="color: #ef4444;">*</span>
@@ -119,7 +177,7 @@
             </div>
 
             <!-- Boutons de soumission -->
-            <div style="display: flex; gap: 14px; border-top: 1px solid #f1f5f9; padding-top: 20px;">
+            <div class="form-submit-row">
                 <button type="submit" class="btn-custom btn-red" style="padding: 12px 24px; font-size: 0.95em;">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                     Enregistrer et Créer le Membre

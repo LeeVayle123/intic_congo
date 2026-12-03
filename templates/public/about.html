@@ -1,6 +1,56 @@
 {% extends "base.html" %}
 {% block title %}À propos — INTIC CONGO DIGITAL HUB{% endblock %}
+{% block extra_css %}
+<style>
+    .about-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 16px;
+        margin-top: 24px;
+    }
+    .about-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+    }
+    .about-card h3 {
+        font-size: 1.05em;
+        color: #9e1b1b;
+        margin-bottom: 8px;
+    }
+    .about-card p {
+        font-size: 0.92em;
+        color: #475569;
+    }
+</style>
+{% endblock %}
 {% block content %}
-    <h1>À propos d'INTIC CONGO DIGITAL HUB</h1>
-    <p>Présentation de la vision, des missions et des services offerts par INTIC CONGO DIGITAL HUB.</p>
+    <span style="display: inline-block; font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #9e1b1b; margin-bottom: 6px;">
+        <span class="lang-fr">Notre Identité</span>
+        <span class="lang-en" style="display:none;">Our Identity</span>
+    </span>
+    <h1 style="font-size: clamp(1.5em, 3vw, 2em); font-weight: 800; color: #0f172a; margin-bottom: 12px; line-height: 1.25;">
+        <span class="lang-fr">À propos d'INTIC CONGO DIGITAL HUB</span>
+        <span class="lang-en" style="display:none;">About INTIC CONGO DIGITAL HUB</span>
+    </h1>
+    <p style="color: #475569; font-size: 1em;">
+        <span class="lang-fr">Présentation de la vision, des missions et des services offerts par INTIC CONGO DIGITAL HUB pour accélérer l'innovation technologique en République Démocratique du Congo.</span>
+        <span class="lang-en" style="display:none;">Discover the vision, mission, and services offered by INTIC CONGO DIGITAL HUB to accelerate technological innovation in the Democratic Republic of Congo.</span>
+    </p>
+
+    <div class="about-grid">
+        <div class="about-card">
+            <h3><span class="lang-fr">Formation d'Élite</span><span class="lang-en" style="display:none;">Elite Training</span></h3>
+            <p><span class="lang-fr">Parcours pratiques en Intelligence Artificielle, Génie Logiciel, Cloud et Cybersécurité.</span><span class="lang-en" style="display:none;">Hands-on tracks in AI, Software Engineering, Cloud, and Cybersecurity.</span></p>
+        </div>
+        <div class="about-card">
+            <h3><span class="lang-fr">Incubation Tech</span><span class="lang-en" style="display:none;">Tech Incubation</span></h3>
+            <p><span class="lang-fr">Accompagnement des startups congolaises du prototype jusqu'au lancement sur le marché.</span><span class="lang-en" style="display:none;">Supporting Congolese startups from MVP prototyping to market launch.</span></p>
+        </div>
+        <div class="about-card">
+            <h3><span class="lang-fr">Impact Local</span><span class="lang-en" style="display:none;">Local Impact</span></h3>
+            <p><span class="lang-fr">Des solutions numériques pensées à Kinshasa pour les défis économiques et sociaux de la RDC.</span><span class="lang-en" style="display:none;">Digital solutions built in Kinshasa for economic and social challenges in the DRC.</span></p>
+        </div>
+    </div>
 {% endblock %}

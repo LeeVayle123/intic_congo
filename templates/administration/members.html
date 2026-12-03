@@ -4,10 +4,142 @@
 {% block topbar_title %}Gestion des Membres{% endblock %}
 {% block topbar_subtitle %}Répertoire, recherche et suivi des statuts des adhérents INTIC CONGO{% endblock %}
 
+{% block extra_css %}
+<style>
+    .members-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .members-filter-card {
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .members-filter-form {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .members-filter-input-wrap {
+        flex: 1;
+        min-width: 240px;
+    }
+    .members-filter-input,
+    .members-filter-select {
+        padding: 10px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.9em;
+        outline: none;
+        background: #ffffff;
+    }
+    .members-filter-input {
+        width: 100%;
+    }
+    .members-table-card {
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+        .members-header .btn-custom {
+            width: 100%;
+            justify-content: center;
+        }
+        .members-filter-card {
+            padding: 14px;
+        }
+        .members-filter-input-wrap {
+            min-width: 100%;
+        }
+        .members-filter-input,
+        .members-filter-select {
+            width: 100%;
+            font-size: 16px;
+        }
+        .members-filter-form .btn-custom {
+            flex: 1;
+            justify-content: center;
+        }
+        .members-table-card {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+        .members-table,
+        .members-table tbody,
+        .members-table tr,
+        .members-table td {
+            display: block;
+            width: 100%;
+        }
+        .members-table thead {
+            display: none;
+        }
+        .members-table tbody tr {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+        .members-table tbody td {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0 !important;
+            border-bottom: 1px solid #f1f5f9;
+            text-align: right !important;
+        }
+        .members-table tbody td:first-child {
+            text-align: left !important;
+            padding-top: 2px !important;
+            padding-bottom: 10px !important;
+        }
+        .members-table tbody td:last-child {
+            border-bottom: none;
+            padding-bottom: 2px !important;
+            padding-top: 10px !important;
+        }
+        .members-table tbody td[data-label]::before {
+            content: attr(data-label);
+            font-size: 0.76em;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            text-align: left;
+            flex-shrink: 0;
+        }
+        .members-table tbody tr.empty-row td {
+            display: block;
+            text-align: center !important;
+            border-bottom: none;
+            padding: 28px 14px !important;
+        }
+        .members-table tbody tr.empty-row td::before {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block admin_content %}
 
 <!-- En-tête de la page -->
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 22px;">
+<div class="members-header">
     <div>
         <h2 style="font-size: 1.4em; font-weight: 800; color: #0f172a; margin: 0;">Répertoire des Membres</h2>
         <p style="color: #64748b; font-size: 0.88em; margin: 4px 0 0;">Consultez et filtrez les utilisateurs enregistrés par rôle ou département.</p>
@@ -18,19 +150,19 @@
 </div>
 
 <!-- Filtres et Barre de recherche -->
-<div style="background: #ffffff; border-radius: 10px; border: 1px solid var(--border-color); padding: 18px 22px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-    <form method="get" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-        <div style="flex: 1; min-width: 260px;">
+<div class="members-filter-card">
+    <form method="get" class="members-filter-form">
+        <div class="members-filter-input-wrap">
             <input 
                 type="text" 
                 name="q" 
                 value="{{ query }}" 
                 placeholder="Rechercher par identifiant, nom, email, pôle..." 
-                style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9em; outline: none;"
+                class="members-filter-input"
             >
         </div>
 
-        <select name="role" style="padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; font-size: 0.88em; color: #334155; cursor: pointer;">
+        <select name="role" class="members-filter-select" style="color: #334155; cursor: pointer;">
             <option value="" {% if not role_filter %}selected{% endif %}>Tous les Rôles</option>
             {% for code, label in role_choices %}
                 <option value="{{ code }}" {% if role_filter == code %}selected{% endif %}>{{ label }}</option>
@@ -60,9 +192,9 @@
 </div>
 
 <!-- Tableau des membres -->
-<div style="background: #ffffff; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.02); overflow: hidden;">
+<div class="members-table-card">
     <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9em;">
+        <table class="members-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9em;">
             <thead>
                 <tr style="background: #f8fafc; color: #475569; border-bottom: 1px solid var(--border-color); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.5px;">
                     <th style="padding: 14px 20px;">Membre</th>
@@ -95,7 +227,7 @@
                             </div>
                         </div>
                     </td>
-                    <td style="padding: 14px 16px; color: #475569;">
+                    <td data-label="Contact" style="padding: 14px 16px; color: #475569;">
                         <div>{{ membre.email|default:"<span style='color: #94a3b8; font-style: italic;'>Non renseigné</span>" }}</div>
                         {% if membre.profile and membre.profile.telephone %}
                             <div style="font-size: 0.8em; color: #64748b; display: flex; align-items: center; gap: 5px; margin-top: 3px;">
@@ -104,7 +236,7 @@
                             </div>
                         {% endif %}
                     </td>
-                    <td style="padding: 14px 16px;">
+                    <td data-label="Rôle" style="padding: 14px 16px;">
                         {% if membre.profile %}
                             {% if membre.profile.role == 'ADMIN' %}
                                 <span style="background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 3px 9px; border-radius: 6px; font-size: 0.78em; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
@@ -135,14 +267,14 @@
                             <span style="background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 6px; font-size: 0.78em;">Standard</span>
                         {% endif %}
                     </td>
-                    <td style="padding: 14px 16px; color: #64748b; font-size: 0.88em;">
+                    <td data-label="Département" style="padding: 14px 16px; color: #64748b; font-size: 0.88em;">
                         {% if membre.profile and membre.profile.departement %}
                             {{ membre.profile.departement }}
                         {% else %}
                             <span style="color: #cbd5e1;">-</span>
                         {% endif %}
                     </td>
-                    <td style="padding: 14px 16px;">
+                    <td data-label="Statut" style="padding: 14px 16px;">
                         {% if membre.is_active %}
                             <span style="color: #16a34a; font-weight: 600; font-size: 0.82em; display: inline-flex; align-items: center; gap: 5px;">
                                 <span style="width: 7px; height: 7px; background: #16a34a; border-radius: 50%;"></span> Actif
@@ -153,17 +285,17 @@
                             </span>
                         {% endif %}
                     </td>
-                    <td style="padding: 14px 16px; color: #64748b; font-size: 0.82em;">
+                    <td data-label="Inscription" style="padding: 14px 16px; color: #64748b; font-size: 0.82em;">
                         {{ membre.date_joined|date:"d/m/Y" }}
                     </td>
-                    <td style="padding: 14px 20px; text-align: right;">
+                    <td data-label="Action" style="padding: 14px 20px; text-align: right;">
                         <a href="{% url 'admin:auth_user_change' membre.id %}" target="_blank" class="btn-custom btn-light" style="padding: 5px 10px; font-size: 0.8em;">
                             Éditer &rarr;
                         </a>
                     </td>
                 </tr>
                 {% empty %}
-                <tr>
+                <tr class="empty-row">
                     <td colspan="7" style="padding: 40px; text-align: center; color: #64748b;">
                         Aucun membre trouvé avec ces critères de recherche.
                     </td>
